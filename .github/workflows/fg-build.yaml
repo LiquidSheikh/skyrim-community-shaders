@@ -1,0 +1,58 @@
+name: FG tuning build
+
+on:
+    workflow_dispatch:
+    push:
+        branches: [fg-tuning]
+        paths: [".github/workflows/fg-build.yaml"]
+
+jobs:
+    build:
+        runs-on: windows-2025
+        permissions:
+            contents: read
+        steps:
+            - name: Keep LF line endings
+              run: git config --global core.autocrlf false
+
+            - name: Checkout code
+              uses: actions/checkout@v6
+              with:
+                  repository: community-shaders/skyrim-community-shaders
+                  ref: v2.0.6
+                  submodules: recursive
+                  persist-credentials: false
+
+            - name: Apply FG tuning patch
+              shell: pwsh
+              env:
+                  PATCH_GZ_B64: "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"
+              run: |
+                  $in = New-Object IO.MemoryStream(,[Convert]::FromBase64String($env:PATCH_GZ_B64))
+                  $gz = New-Object IO.Compression.GZipStream($in, [IO.Compression.CompressionMode]::Decompress)
+                  $out = [IO.File]::Create("fgtuning.patch"); $gz.CopyTo($out); $out.Close()
+                  git apply --verbose --ignore-whitespace fgtuning.patch
+                  git diff --stat
+
+            - name: Setup Build Environment
+              uses: ./.github/actions/setup-build-environment
+              with:
+                  cache-key-suffix: "cpp-fgtuning"
+                  cmake-preset: PR
+                  build-dir: build/PR
+
+            - name: Build
+              uses: lukka/run-cmake@v10
+              with:
+                  configurePreset: PR
+                  buildPreset: PR
+
+            - name: Upload DLL
+              uses: actions/upload-artifact@v7
+              with:
+                  name: CommunityShaders-fgtuning
+                  path: |
+                      build/PR/**/CommunityShaders.dll
+                      dist/
+                  if-no-files-found: error
+                  retention-days: 14
